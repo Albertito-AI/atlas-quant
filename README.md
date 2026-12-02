@@ -2,7 +2,7 @@
 
 **Financial research you can inspect, reproduce and challenge.**
 
-For educators and research teams: [explore the workshop and team pilot](docs/WORKSHOP_OFFERS.md) or [email info@alberttansinhon.com](mailto:info@alberttansinhon.com?subject=Atlas%20Quant%20enquiry) · [Albert’s website](https://alberttansinhon.com/).
+For educators and research teams: [explore the workshop and team pilot](docs/WORKSHOP_OFFERS.md) or [email info@alberttansinhon.com](mailto:info@alberttansinhon.com?subject=Atlas%20Quant%20enquiry) · [Three-hour synthetic-data workshop with Albert](https://alberttansinhon.com/work-with-albert/#quant-workshop).
 
 Atlas Quant combines financial mathematics, portfolio experiments and a structured
 research council in a small, offline Python package. A single command produces
