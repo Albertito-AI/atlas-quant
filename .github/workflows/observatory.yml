@@ -67,7 +67,9 @@ jobs:
           python .opsbook/bin/opsbook.py brief '{"task":"activate-source","source_kind":"public"}'
           python .opsbook/bin/opsbook.py verify '{"task":"activate-source","source_kind":"public"}' --checks docs/opsbook/checks.json
       - name: Collect licensed historical candles
-        run: python -m observatory collect --sources binance --days 90 --output output/market
+        run: |
+          end_date=$(date -u --date='2 days ago' +%F)
+          python -m observatory collect --sources binance --days 90 --end-date "$end_date" --output output/market
       - name: Independently re-read archives and exported prices
         run: python -m observatory verify output/market
       - name: Install offline numerical engine

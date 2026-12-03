@@ -371,6 +371,36 @@ class ObservatoryTests(unittest.TestCase):
         self.assertEqual(plan[-1]["period"], "daily")
         self.assertEqual(plan[-1]["token"], "2026-11-12")
 
+    def test_previous_month_uses_daily_files_through_first_monday_utc(self):
+        days = [date(2026, 10, 31), date(2026, 11, 30), date(2026, 12, 1)]
+        for day, periods in [(3, ["monthly", "daily", "daily"]),
+                             (7, ["monthly", "daily", "daily"]),
+                             (8, ["monthly", "monthly", "daily"])]:
+            plan = archive_plan(days, datetime(2026, 12, day, tzinfo=UTC))
+            self.assertEqual([part["period"] for part in plan[::2]], periods)
+            self.assertEqual([part["selected_dates"] for part in plan[::2]],
+                             [[item.isoformat()] for item in days])
+        december = [date(2026, 12, 31)]
+        self.assertEqual(archive_plan(december, datetime(2027, 1, 1, tzinfo=UTC))[0]["period"], "daily")
+
+    def test_old_and_new_plans_replay_the_same_dates_before_monthly_publication(self):
+        now = datetime(2026, 12, 3, tzinfo=UTC)
+        def old_plan(days, collected):
+            return archive_plan(days, collected, wait_for_publication=False)
+        old, new = self.run_dir(), self.run_dir()
+        kwargs = dict(days=2, end_date="2026-11-30", sources="binance",
+                      downloader=self.fake_downloader, clock=lambda: now)
+        with patch("observatory.pilot.archive_plan", old_plan):
+            collect(old, **kwargs)
+        manifest_path = old / "manifest.json"
+        manifest = json.loads(manifest_path.read_bytes())
+        manifest["schema"] = "atlas-observatory-manifest-v2"
+        manifest_path.write_text(json.dumps(manifest))
+        collect(new, **kwargs)
+        self.assertEqual(verify_run(old)["collection_status"], "ok")
+        self.assertEqual(verify_run(new)["collection_status"], "ok")
+        self.assertEqual((old / "prices.csv").read_bytes(), (new / "prices.csv").read_bytes())
+
     def test_monthly_parser_selects_exact_window_after_validating_whole_month(self):
         days = date_range(2, date(2026, 10, 17), NOW)
         spec = archive_plan(days, NOW)[0]
@@ -383,7 +413,7 @@ class ObservatoryTests(unittest.TestCase):
                 parse_kline_archive(bad, digest, spec, NOW)
 
     def test_monthly_leap_year_and_incomplete_month_rejected(self):
-        now = datetime(2024, 3, 1, tzinfo=UTC)
+        now = datetime(2024, 3, 5, tzinfo=UTC)
         days = date_range(3, date(2024, 2, 29), now)
         spec = archive_plan(days, now)[0]
         raw, checksum = monthly_archive(month="2024-02")
