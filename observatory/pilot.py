@@ -27,6 +27,9 @@ VISION_ROOT = "https://data.binance.vision/data/spot"
 VISION_BASE = VISION_ROOT + "/daily/klines"
 MAX_BYTES = 1_000_000
 MAX_SECONDS = 600
+DAILY_MANIFEST = "atlas-observatory-manifest-v1"
+CLOSED_MONTH_MANIFEST = "atlas-observatory-manifest-v2"
+CURRENT_MANIFEST = "atlas-observatory-manifest-v3"
 CLAIMS = {"live_exchange_connected": False, "orders_executed": False, "forecast_performance_measured": False, "graduate_learning_demonstrated": False}
 LIMITATIONS = [
     "This bounded collection run is not an always-on streaming service.",
@@ -158,15 +161,19 @@ def parse_nea(payload: bytes, received_at: datetime) -> dict:
         raise EvidenceError("Invalid or missing NEA response fields") from exc
 
 
-def archive_plan(days: list[date], now: datetime, *, monthly: bool = True) -> list[dict]:
-    """Choose closed-month archives plus current-month daily files, never live data."""
+def archive_plan(days: list[date], now: datetime, *, monthly: bool = True, wait_for_publication: bool = True) -> list[dict]:
+    """Use daily archives until the provider's first-Monday publication day has passed."""
     now = now.astimezone(UTC)
     if not days or days != sorted(set(days)) or any(day >= now.astimezone(UTC).date() for day in days):
         raise EvidenceError("Archive plan requires unique increasing completed days")
     groups = {}
-    current_month = (now.year, now.month)
+    month_start = now.date().replace(day=1)
+    monthly_cutoff = month_start
+    first_monday = month_start + timedelta(days=(-month_start.weekday()) % 7)
+    if wait_for_publication and now.date() <= first_monday and month_start > date.min:
+        monthly_cutoff = (month_start - timedelta(days=1)).replace(day=1)
     for day in days:
-        period = "monthly" if monthly and (day.year, day.month) < current_month else "daily"
+        period = "monthly" if monthly and day < monthly_cutoff else "daily"
         token = day.strftime("%Y-%m") if period == "monthly" else day.isoformat()
         groups.setdefault((period, token), []).append(day.isoformat())
     plan = []
@@ -376,7 +383,7 @@ def collect(output: Path, days: int = 7, end_date: str | None = None, sources: s
     report = {"schema": "atlas-observatory-report-v1", "created_at_utc": utc_text(now), "status": "ok" if all(item["status"] == "ok" for item in results.values()) else "incomplete", "sources": results, "claims": CLAIMS, "limitations": LIMITATIONS}
     save("report.json", _json_bytes(report))
     save("ATTRIBUTION.md", attribution_bytes(list(results), now))
-    manifest = {"schema": "atlas-observatory-manifest-v2", "archive_plan": plan, "created_at_utc": utc_text(now), "completed_at_utc": utc_text(clock()), "parameters": {"days": days, "end_date": end.isoformat(), "sources": sources}, "source_registry": SOURCE_REGISTRY, "acquisitions": acquisitions, "files": files}
+    manifest = {"schema": CURRENT_MANIFEST, "archive_plan": plan, "created_at_utc": utc_text(now), "completed_at_utc": utc_text(clock()), "parameters": {"days": days, "end_date": end.isoformat(), "sources": sources}, "source_registry": SOURCE_REGISTRY, "acquisitions": acquisitions, "files": files}
     (output / "manifest.json").write_bytes(_json_bytes(manifest))
     return report
 
@@ -387,7 +394,8 @@ def verify_run(output: Path) -> dict:
         if (output / "manifest.json").stat().st_size > MAX_BYTES:
             raise EvidenceError("Manifest exceeds byte limit")
         manifest = json.loads((output / "manifest.json").read_bytes())
-        if manifest["schema"] not in {"atlas-observatory-manifest-v1", "atlas-observatory-manifest-v2"} or not 1 <= len(manifest["files"]) <= 500:
+        schema = manifest["schema"]
+        if schema not in {DAILY_MANIFEST, CLOSED_MONTH_MANIFEST, CURRENT_MANIFEST} or not 1 <= len(manifest["files"]) <= 500:
             raise EvidenceError("Invalid manifest schema or file count")
         payloads = {}
         for entry in manifest["files"]:
@@ -424,8 +432,11 @@ def verify_run(output: Path) -> dict:
         allowed_urls = {}
         if "nea_pm25" in expected_sources:
             allowed_urls["raw/nea-pm25.json"] = NEA_URL
-        plan = archive_plan(calendar, created, monthly=manifest["schema"] == "atlas-observatory-manifest-v2") if "binance_vision" in expected_sources else []
-        if manifest["schema"] == "atlas-observatory-manifest-v2" and manifest["archive_plan"] != plan:
+        plan = []
+        if "binance_vision" in expected_sources:
+            plan = archive_plan(calendar, created, monthly=schema != DAILY_MANIFEST,
+                                wait_for_publication=schema == CURRENT_MANIFEST)
+        if schema != DAILY_MANIFEST and manifest["archive_plan"] != plan:
             raise EvidenceError("Recorded archive plan differs from independently derived calendar plan")
         for spec in plan:
             for suffix in ("", ".CHECKSUM"):
@@ -465,7 +476,7 @@ def verify_run(output: Path) -> dict:
             for spec in plan:
                 name = "raw/" + spec["filename"]
                 candles.extend(parse_kline_archive(payloads[name], payloads[name + ".CHECKSUM"], spec, receipts[name]))
-            if manifest["schema"] == "atlas-observatory-manifest-v2":
+            if schema != DAILY_MANIFEST:
                 candles.sort(key=lambda candle: (candle["date"], candle["symbol"]))
             expected_binance = {"status": "ok", "mode": "historical_replay", "quote_currency": "USDT", "days": len(calendar), "symbols": list(SYMBOLS), "start_date": calendar[0].isoformat(), "end_date": calendar[-1].isoformat(), "candles": candles, "prices_file": "prices.csv", "scope": "Selected two-asset historical close series, not a survivorship-free universe or live execution evidence."}
             if expected_binance != results["binance_vision"] or make_prices(candles, calendar) != payloads["prices.csv"]:
