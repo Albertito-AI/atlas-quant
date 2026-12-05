@@ -24,11 +24,34 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Resolve runtime dependencies
+      - name: Resolve latest and tested runtime dependencies in clean environments
+        shell: python
         run: |
-          python -m pip install .
-          python -m pip freeze --exclude atlas-quant-research > "$RUNNER_TEMP/runtime-requirements.txt"
+          from pathlib import Path
+          import os
+          import subprocess
+          import sys
+
+          temporary = Path(os.environ['RUNNER_TEMP'])
+          for resolution in ('tested', 'latest'):
+              environment = temporary / ('quant-runtime-' + resolution)
+              subprocess.run([sys.executable, '-m', 'venv', str(environment)], check=True)
+              python = environment / 'bin' / 'python'
+              install = [str(python), '-m', 'pip', 'install']
+              if resolution == 'tested':
+                  install.extend(['-c', 'requirements-tested.txt'])
+              subprocess.run([*install, '.'], check=True)
+              requirements = subprocess.check_output(
+                  [str(python), '-m', 'pip', 'freeze', '--exclude', 'atlas-quant-research'],
+                  text=True,
+              )
+              (temporary / ('runtime-' + resolution + '.txt')).write_text(requirements, encoding='utf-8')
       - name: Install dependency auditor
         run: python -m pip install pip-audit==2.10.1
-      - name: Check resolved runtime against published advisories
-        run: python -m pip_audit --no-deps --disable-pip -r "$RUNNER_TEMP/runtime-requirements.txt" --progress-spinner off
+      - name: Check both runtime resolutions against published advisories
+        run: |
+          audit_status=0
+          for resolution in tested latest; do
+            python -m pip_audit --no-deps --disable-pip -r "$RUNNER_TEMP/runtime-$resolution.txt" --progress-spinner off || audit_status=$?
+          done
+          exit "$audit_status"
