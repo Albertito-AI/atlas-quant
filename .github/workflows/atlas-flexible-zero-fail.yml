@@ -16,4 +16,4 @@ jobs:
       contents: read
       actions: write
       issues: write
-    uses: Albertito-AI/Albertito-AI/.github/workflows/atlas-flexible-zero-fail.yml@c218c0ec96151d9682c3bc78e58638546fbdc19d
+    uses: Albertito-AI/Albertito-AI/.github/workflows/atlas-flexible-zero-fail.yml@50d72ef2ebfc773df8d8ae6488d0274f0d8ea934
