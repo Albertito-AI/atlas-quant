@@ -1,4 +1,6 @@
-# Runtime versions exercised by CI and local compatibility checks.
-# This is a version constraint file, not a hash-locked supply-chain guarantee.
-numpy==2.4.6
-scipy==1.17.1
+# Reproducible test pins for each supported Python version.
+# These are compatibility constraints. They do not lock artefact hashes.
+numpy==2.4.6; python_version < "3.12"
+scipy==1.17.1; python_version < "3.12"
+numpy==2.5.5; python_version >= "3.12"
+scipy==1.18.1; python_version >= "3.12"
