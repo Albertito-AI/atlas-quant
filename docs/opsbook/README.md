@@ -55,6 +55,52 @@ allowance flags record reviewed decisions; software cannot itself decide that
 a provider has granted a new licence. The collector also checks its registry,
 and unresolved live exchange adapters remain disabled.
 
+## Review on 13 December 2026
+
+**The joint plan remains blocked.** Both jobs in the
+[observatory workflow](../../.github/workflows/observatory.yml) verify the same
+plan. In [job 150877718685](https://github.com/Albertito-AI/atlas-quant/actions/runs/49050359174/job/150877718685)
+the expiry check stopped collection. The required upload then failed because
+there was no observation directory. No new data rights or review dates have
+been recorded.
+
+- **NEA PM2.5.** The [hourly regional readings](https://guide.data.gov.sg/developer-guide/real-time-apis)
+  fit the environmental observation purpose. The [Singapore Open Data Licence](https://data.gov.sg/open-data-licence)
+  permits attributed reuse. Keep conspicuous source credit, access date and a
+  current licence link with the output. Avoid any suggestion of endorsement.
+  Personal data and third-party rights outside the agency's authority are
+  excluded. The [API terms](https://data.gov.sg/privacy-and-terms) also require
+  compliance with technical limits and applicable access controls. The
+  [collector](../../observatory/pilot.py) generates and checks `ATTRIBUTION.md`.
+  An independently reviewed NEA-only plan could isolate this observation.
+- **Binance Vision.** The [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md)
+  (version 1.0, 26 August 2026, sections 1–4 and 7) incorporate the
+  [terms of use](https://www.binance.com/en/about-legal/terms), cover derived
+  data and permit specified non-commercial research. Section 4.3 restricts
+  hosting datasets and derived feeds. Section 3.3 protects rights under
+  [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en)
+  while addressing overlapping obligations. The interaction of those clauses
+  with this upload remains unresolved. Section 4.5 and section 3 of the CC
+  licence require attention to attribution, change notices, licence links and
+  share-alike terms for redistributed adaptations.
+
+The historical job uploads all of `output/` for 14 days, even after a failed
+collection. This can include original archives in `market/raw/`, candles in
+`market/manifest.json`, `market/prices.csv` and derived reports.
+[Signed-in readers can download workflow artefacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)
+from this public repository. Before renewal, resolve hosting and publication
+rights for the exact files or restrict the upload to independently reviewed,
+data-free status evidence. Check the intended use, applicable access limits,
+attribution and derivative licensing again. Keep AI training, live execution
+and commercial use outside this pilot. Offline synthetic tests remain available.
+
+When the exact plan is refused in either observatory job, the checker returns
+failure and saves `source-policy-refusal.json` under `output/environment/` or
+`output/` for the existing upload. The record contains the UTC check time,
+job, stage, schema, `pass: false` and a reason code. A successful check creates
+no directory. Existing output is never reused. A recording error leaves the
+gate closed. A refusal supplies no observation or research result.
+
 ## Reproduce the evidence
 
 ```sh
@@ -65,7 +111,8 @@ python -m unittest discover -s docs/opsbook -p 'test_*.py' -v
 `--check` uses a fresh temporary database and leaves the active manual intact.
 The eight policy tests cover allowed scope, disallowed live feeds, commercial
 Vision use, unknown source/purpose, expired or future-dated reviews, duplicate
-sources and missing conditions. See [the incident and limits](INCIDENT.md),
+sources and missing conditions. Four additional tests cover refusal evidence,
+redaction, successful or unrelated checks and existing output. See [the incident and limits](INCIDENT.md),
 [actual replay](evidence.json) and [the executable gate result](verification.json). A separate agent also
 [read the procedure and exercised a fresh disallowed-source case](independent-readback.json):
 the reviewed plan passed, and a Coinbase activation plan was refused.

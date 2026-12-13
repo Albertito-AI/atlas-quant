@@ -14,16 +14,25 @@ Historical candles are not a live exchange feed. An hourly workflow is a schedul
 
 ## Reproduce a bounded run
 
+**Collection is blocked as of 13 December 2026.** Read the
+[review and outstanding publication questions](opsbook/README.md#review-on-13-december-2026).
+Both jobs share the expired source plan. The following shell sequence stops
+at the first failed check.
+
 Use Python 3.11 or later from the repository root. The collector uses the standard library and is separate from the installed `atlas-quant` package.
 
 ```sh
+(
+set -e
 python -m observatory sources
 python docs/opsbook/bootstrap.py
+python .opsbook/bin/opsbook.py brief '{"task":"activate-source","source_kind":"public"}'
 python .opsbook/bin/opsbook.py verify '{"task":"activate-source","source_kind":"public"}' --checks docs/opsbook/checks.json
 python -m observatory collect --sources nea --output output/nea-observation
 python -m observatory verify output/nea-observation
 python -m observatory collect --sources binance --days 90 --output output/market-observation
 python -m observatory verify output/market-observation
+)
 ```
 
 Each output directory must be new. The manifest retains source URLs, declared permissions, retrieval times and hashes. Exact source responses are retained for replay. The verifier re-reads saved evidence rather than trusting a success label. Hashes detect changed content; they are not digital signatures or proof that a remote source was truthful.
