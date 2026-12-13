@@ -1,0 +1,10 @@
+{
+  "project": "atlas-quant",
+  "sources": [
+    "README.md",
+    "docs/USER_GUIDE.md",
+    "docs/MATHEMATICS.md",
+    "docs/VALIDATION.md"
+  ],
+  "sample_query": "transaction cost"
+}
