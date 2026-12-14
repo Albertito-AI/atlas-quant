@@ -14,6 +14,10 @@ of investment suitability, predictive accuracy or excess returns. The council's
 six roles are deterministic analytical rules. Optional external reviews select
 validated critique templates; this release does not call language models.
 
+## Can a stricter target increase emissions?
+
+The [incentive experiment](research/incentives/) searches for decision rules on fictional contracts and tries to disprove them on new project menus. It records the cases where pairwise reasoning fails. [Inspect the reference run](research/incentives/reference.json) · [Run history](https://github.com/Albertito-AI/atlas-quant/actions/workflows/discovery.yml) · [Change the supplier weight](https://alberttansinhon.com/tan-rank-lab/#emissions)
+
 ## Public-data research pilot
 
 The [Atlas observatory](docs/OBSERVATORY.md) adds a separate, bounded collector

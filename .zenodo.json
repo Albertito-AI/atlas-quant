@@ -1,6 +1,6 @@
 {
-  "title": "Atlas Quant",
-  "description": "Reproducible financial mathematics, transparent portfolio research and offline evidence reports. This deposit preserves a dated source snapshot of the implementation and documentation, with the limitations stated in the repository.",
+  "title": "Atlas Quant with the emissions incentive experiments",
+  "description": "Reproducible financial mathematics with a new synthetic experiment on tightening emissions targets and preserving a bonus. An independent enumeration tests suggested rules against alternative projects and ties. Albert Tan Sin Hon directs the project. OpenAI Codex assisted with the implementation. The evidence concerns a model. No empirical, originality or investment claim is made.",
   "creators": [
     {
       "name": "Tan, Sin Hon Albert",
@@ -16,5 +16,12 @@
       "identifier": "https://github.com/Albertito-AI/atlas-quant",
       "relation": "isSupplementTo"
     }
+  ],
+  "keywords": [
+    "mathematical economics",
+    "incentive design",
+    "climate-linked pay",
+    "reproducible research",
+    "synthetic data"
   ]
 }
