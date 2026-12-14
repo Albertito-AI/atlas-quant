@@ -113,6 +113,37 @@ class PipelineTests(unittest.TestCase):
         report['integrity_sha256'] = content_sha256(report)
         self.assertFalse(verify_analysis(report))
 
+    def test_rehash_cannot_hide_inconsistent_paths_and_trades(self):
+        edits = {
+            "return": lambda r: r["backtest"]["net_returns"].__setitem__(0, 0),
+            "boolean return": lambda r: r["backtest"]["net_returns"].__setitem__(0, False),
+            "tail confidence": lambda r: r["backtest"]["risk"].update(confidence=0.99),
+            "equity": lambda r: r["backtest"]["equity_curve"].__setitem__(2, 1.0),
+            "benchmark": lambda r: r["benchmark"]["equity_curve"].pop(),
+            "difference": lambda r: r["benchmark"].update(total_return_difference=1),
+            "cost scenario": lambda r: r["cost_sensitivity"].update(comparison_bps=1),
+            "early execution": lambda r: r["backtest"]["trades"][0].update(
+                decision_date=r["backtest"]["dates"][1]),
+            "missing trade": lambda r: r["backtest"]["trades"].pop(),
+            "fee": lambda r: r["backtest"]["trades"][0].update(transaction_cost=0),
+            "cash": lambda r: r["backtest"]["trades"][0].update(posttrade_equity=1),
+            "invalid schedule": lambda r: r["backtest"]["config"].update(rebalance_every=0),
+        }
+        for name, change in edits.items():
+            with self.subTest(name=name):
+                report = copy.deepcopy(self.report)
+                change(report)
+                report.pop("integrity_sha256")
+                report["integrity_sha256"] = content_sha256(report)
+                self.assertFalse(verify_analysis(report))
+
+    def test_cost_and_rebalance_boundaries_verify(self):
+        for cost, interval in ((0, 1), (800, 7), (1000, 1000)):
+            with self.subTest(cost=cost, interval=interval):
+                report = analyse(self.data, lookback=20, transaction_cost_bps=cost,
+                                 rebalance_every=interval, initial_cash=0.25)
+                self.assertTrue(verify_analysis(json.loads(json.dumps(report))))
+
     def test_json_rejects_duplicate_and_nonfinite(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / 'bad.json'

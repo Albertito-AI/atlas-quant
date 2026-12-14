@@ -127,7 +127,13 @@ atlas-quant verify output-demo/report.json
 python -m unittest discover -s tests -v
 ```
 
-`verify` checks the recorded content hashes. A person able to change the file can also recompute a hash. Integrity verification is not an author signature, an independent audit or financial validation. The HTML is a presentation of the accompanying JSON and is not cryptographically signed.
+`verify` checks the saved hashes and reconciles both equity curves with the
+reported performance statistics. It also checks the strategy's period returns,
+historical tail risk, benchmark difference, execution dates, fees, turnover and cost
+scenario rates. These comparisons use the figures in the report. An internally
+consistent report can still use incorrect prices or assumptions. The command
+does not replay the strategy from source prices, authenticate the author or
+verify the separate HTML file.
 
 For Python integration:
 
