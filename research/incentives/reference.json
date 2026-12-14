@@ -1,0 +1,146 @@
+{
+  "challenge": {
+    "counts": {
+      "interior_reversals": 15,
+      "interval_errors": 0,
+      "menus": 192,
+      "paid_reversals": 52,
+      "pair_only_false_positives": 41,
+      "rule_errors": 0,
+      "rule_positives": 13,
+      "rule_rows": 416,
+      "weights": 1474
+    },
+    "first_examples": {
+      "ignored_rival": {
+        "inputs": {
+          "baseline": [
+            57,
+            15
+          ],
+          "bonus": 9,
+          "menu": [
+            [
+              42,
+              6,
+              1
+            ],
+            [
+              37,
+              43,
+              5
+            ],
+            [
+              40,
+              79,
+              1
+            ]
+          ],
+          "targets_pct": [
+            10,
+            32
+          ]
+        },
+        "naive_interval": "[0, 11/205]",
+        "naive_pair": [
+          0,
+          1
+        ],
+        "observed_pair": null,
+        "trial": 20,
+        "weight": "0"
+      },
+      "interior": {
+        "inputs": {
+          "baseline": [
+            81,
+            35
+          ],
+          "bonus": 6,
+          "menu": [
+            [
+              76,
+              10,
+              2
+            ],
+            [
+              50,
+              52,
+              5
+            ]
+          ],
+          "targets_pct": [
+            10,
+            21
+          ]
+        },
+        "interval": "[31/215, 1399/2435]",
+        "observed_pair": [
+          0,
+          1
+        ],
+        "trial": 42,
+        "weight": "31/215"
+      }
+    },
+    "trial_digest": "5966095245a1af931835d1a9f9a0bfa24e4d8fa700686d59b68ee74980be6231"
+  },
+  "controls": {
+    "boardroom": true,
+    "fixed_interval": true,
+    "interior_only": true,
+    "left_closed": true,
+    "loss_despite_full_coverage": true,
+    "right_open": true,
+    "tie": true
+  },
+  "design": {
+    "challenge_per_size": 64,
+    "fit": 160,
+    "grammar": [
+      "higher_total",
+      "higher_cost",
+      "gap_below_bonus",
+      "first_meets_low",
+      "first_fails_high",
+      "second_meets_high",
+      "second_meets_low",
+      "lower_own",
+      "higher_supplier",
+      "weight_above_half"
+    ],
+    "menu_sizes": [
+      2,
+      3,
+      4
+    ],
+    "selection": "shortest exact conjunction, then feature order",
+    "statement": "A particular ordered pair must switch, still earn the bonus and increase total emissions under every fixed tie order."
+  },
+  "design_digest": "89b3ea0829cf7ed1fb131fd73eec22192b84808fc3d1f64084b89da9abc62df8",
+  "empirical_status": "no_observations",
+  "fit_digest": "e14e486992578d157f7f34a4f84eefe506f8f958f5b961a3c17ed6c3d4d6d89a",
+  "input_type": "synthetic",
+  "novelty": "unassessed",
+  "protocol": "incentives/v1",
+  "rule": {
+    "positives": 42,
+    "rows": 1000,
+    "selected": [
+      "higher_total",
+      "higher_cost",
+      "gap_below_bonus",
+      "first_meets_low",
+      "first_fails_high",
+      "second_meets_high"
+    ],
+    "shortest_matches": 1
+  },
+  "rule_digest": "140afe75883cca6ae69c4ae5f933c1edd079393a860560a535dee02a37ad4220",
+  "seed": 20261214,
+  "source_sha256": {
+    "discover.py": "c1925509a715b85f82503cda4ab4a99e94b80e6965a4bfc8fb0874fe8b1ec02a",
+    "oracle.py": "f910cb08fc1005a365031344899fba883a07ff8699b3c6564cd32bbe8f7e61db"
+  },
+  "status": "finite_checks_only"
+}
