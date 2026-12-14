@@ -1,5 +1,7 @@
 # Atlas Quant
 
+**Can a stricter emissions target reward a dirtier project?** Change the supplier weight in Albert Tan Sin Hon’s [Tan Rank Lab](https://alberttansinhon.com/tan-rank-lab/) and check the assumptions in Chapter 3 of the [field manual](https://alberttansinhon.com/tan-rank-lab/manual/). The experiment uses fictional data.
+
 **Financial research you can inspect, reproduce and challenge.**
 
 For educators and research teams: [explore the workshop and team pilot](docs/WORKSHOP_OFFERS.md) or [email info@alberttansinhon.com](mailto:info@alberttansinhon.com?subject=Atlas%20Quant%20enquiry) · [Three-hour synthetic-data workshop with Albert](https://alberttansinhon.com/work-with-albert/#quant-workshop).
