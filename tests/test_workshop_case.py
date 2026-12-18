@@ -2,6 +2,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -13,6 +14,17 @@ spec.loader.exec_module(module)
 
 
 class WorkshopCaseTests(unittest.TestCase):
+    def test_workshop_enquiry_matches_the_public_contact(self):
+        root = Path(__file__).resolve().parents[1]
+        readme = (root / 'README.md').read_text(encoding='utf-8')
+        offers = (root / 'docs/WORKSHOP_OFFERS.md').read_text(encoding='utf-8')
+        line = next(line for line in readme.splitlines() if '(docs/WORKSHOP_OFFERS.md)' in line)
+        contact = re.search(r'\(mailto:([^)]+)\)', line)
+        self.assertIsNotNone(contact)
+        target = contact.group(1)
+        address = target.split('?', 1)[0]
+        self.assertIn(f'[{address}](mailto:{target})', offers)
+
     def test_three_cases_are_synthetic_consistent_and_cost_sensitive(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'workshop'
