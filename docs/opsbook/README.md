@@ -35,19 +35,23 @@ source activation or change of purpose.
 
 ## Before collection
 
-Inspect [the exact source plan](pilot-plan.json), then run:
+Inspect the plan for the job being checked. GitHub Actions supplies
+`GITHUB_JOB`. For local verification, select one job explicitly.
+
+| Job | Plan | Collector |
+|---|---|---|
+| `environment` | [NEA PM2.5](nea-plan.json) | `--sources nea` |
+| `historical-research` | [Binance Vision](archive-plan.json) | `--sources binance` |
 
 ```sh
-python .opsbook/bin/opsbook.py verify '{"task":"activate-source","source_kind":"public"}' --checks docs/opsbook/checks.json
+GITHUB_JOB=environment python .opsbook/bin/opsbook.py verify '{"task":"activate-source","source_kind":"public"}' --checks docs/opsbook/checks.json
 ```
 
-The trusted command map invokes the observatory's actual `policy_check` for
-every planned source and intended use. The pilot plan covers non-commercial
-research using NEA observations and Binance Vision archives. It requires
-acceptance of attribution and applicable derivative-licence conditions. The
-plan is due for a fresh source review on **13 December 2026**; the gate fails
-on or after that date. Renew only after checking actual current terms and
-recording the new evidence, not merely to make a job pass.
+Use `GITHUB_JOB=historical-research` for the archive check. A missing or
+unknown job fails. Each job requires exactly its own source and the purpose
+`noncommercial_research` before the registry, conditions and dates are checked.
+Both plans expired on **13 December 2026**. A review of one source cannot
+renew the other. Record the exact use and current terms before any renewal.
 
 Do not reuse a successful gate for a different source, purpose or changed
 plan. A changed plan must be reviewed and verified again. Source dates and
@@ -55,10 +59,25 @@ allowance flags record reviewed decisions; software cannot itself decide that
 a provider has granted a new licence. The collector also checks its registry,
 and unresolved live exchange adapters remain disabled.
 
+## Separate job checks on 20 December 2026
+
+[Environment](https://github.com/Albertito-AI/atlas-quant/actions/runs/50463578858/job/155715143605)
+and [historical research](https://github.com/Albertito-AI/atlas-quant/actions/runs/50463578858/job/155715143916)
+both stopped before collection on attempt 2. The split preserves the original
+review dates, the 31-day limit and the refusal records. Neither source is renewed.
+
+- For NEA, the collector saves the raw response before writing the attribution
+  file. The workflow also retains output after failure. Before renewal, confirm
+  the [attribution requirement](https://data.gov.sg/open-data-licence) is met
+  even if the run stops between those writes.
+- For the archive, sections 3.3 and 4.3 of the [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md)
+  still leave the proposed hosting of raw archives and derived prices unresolved.
+  Keep the historical job blocked pending a decision on that exact upload.
+
 ## Review on 13 December 2026
 
-**The joint plan remains blocked.** Both jobs in the
-[observatory workflow](../../.github/workflows/observatory.yml) verify the same
+**The joint plan was blocked.** Both jobs in the
+[observatory workflow](../../.github/workflows/observatory.yml) verified the same
 plan. In [job 150877718685](https://github.com/Albertito-AI/atlas-quant/actions/runs/49050359174/job/150877718685)
 the expiry check stopped collection. The required upload then failed because
 there was no observation directory. No new data rights or review dates have
@@ -112,7 +131,9 @@ python -m unittest discover -s docs/opsbook -p 'test_*.py' -v
 The eight policy tests cover allowed scope, disallowed live feeds, commercial
 Vision use, unknown source/purpose, expired or future-dated reviews, duplicate
 sources and missing conditions. Four additional tests cover refusal evidence,
-redaction, successful or unrelated checks and existing output. See [the incident and limits](INCIDENT.md),
+redaction, successful or unrelated checks and existing output. Three further
+tests cover job scope and expiry, independent plan selection and the order
+of checks before collection. See [the incident and limits](INCIDENT.md),
 [actual replay](evidence.json) and [the executable gate result](verification.json). A separate agent also
 [read the procedure and exercised a fresh disallowed-source case](independent-readback.json):
 the reviewed plan passed, and a Coinbase activation plan was refused.
