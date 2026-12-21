@@ -15,7 +15,7 @@ from verify_source_policy import check_plan
 
 class SourcePolicyTests(unittest.TestCase):
     def setUp(self):
-        self.plan = json.loads((Path(__file__).parent / 'pilot-plan.json').read_text())
+        self.plan = json.loads(Path(__file__).with_name('archive-plan.json').read_text())
         self.today = date(2026, 11, 13)
 
     def test_reviewed_noncommercial_plan(self):
@@ -73,16 +73,20 @@ class RefusalEvidenceTests(unittest.TestCase):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.root = Path(directory.name).resolve()
-        self.path = self.root / 'docs/opsbook/pilot-plan.json'
-        self.path.parent.mkdir(parents=True)
-        self.path.write_bytes(Path(__file__).with_name('pilot-plan.json').read_bytes())
+        self.plans = self.root / 'docs/opsbook'
+        self.plans.mkdir(parents=True)
+        for name in ('nea-plan.json', 'archive-plan.json'):
+            (self.plans / name).write_bytes(Path(__file__).with_name(name).read_bytes())
+        checks = json.loads(Path(__file__).with_name('checks.json').read_text())
+        self.command = checks['review-source-permissions']
+        self.assertEqual(self.command, ['python', 'docs/opsbook/verify_source_policy.py'])
 
     def run_gate(self, job, *, day=date(2026, 12, 13), workflow='Atlas public-data observatory'):
         env = {'GITHUB_ACTIONS': 'true', 'GITHUB_WORKFLOW': workflow, 'GITHUB_JOB': job}
         with (
             patch.dict(gate.os.environ, env, clear=True),
             patch.object(gate, 'ROOT', self.root),
-            patch.object(gate.sys, 'argv', ['verify_source_policy.py', str(self.path)]),
+            patch.object(gate.sys, 'argv', self.command[1:]),
             patch.object(gate, 'datetime') as clock,
             redirect_stdout(io.StringIO()) as output,
         ):
@@ -90,6 +94,42 @@ class RefusalEvidenceTests(unittest.TestCase):
             status = gate.main()
             self.assertEqual(json.loads(output.getvalue())['pass'], status == 0)
             return status
+
+    def test_job_requires_its_single_source_and_exact_research_purpose(self):
+        day = date(2026, 11, 14)
+        for job, name, other in [('environment', 'nea-plan.json', 'binance_vision'),
+                                 ('historical-research', 'archive-plan.json', 'nea_pm25')]:
+            path = self.plans / name
+            plan = json.loads(path.read_text())
+            self.assertEqual(self.run_gate(job, day=day), 0)
+            for change in ({'sources': [other]}, {'sources': ['nea_pm25', 'binance_vision']},
+                           {'use': 'noncommercial_publication'}, {'use': 'commercial_use'},
+                           {'review_due': day.isoformat()}):
+                with self.subTest(job=job, change=change):
+                    path.write_text(json.dumps({**plan, **change}))
+                    self.assertEqual(self.run_gate(job, day=day, workflow='offline'), 1)
+            path.write_text(json.dumps(plan))
+        for job in ('', 'unrelated'):
+            self.assertEqual(self.run_gate(job, day=day), 1)
+
+    def test_missing_archive_cannot_authorise_history_or_block_nea(self):
+        (self.plans / 'archive-plan.json').unlink()
+        day = date(2026, 11, 14)
+        self.assertEqual(self.run_gate('environment', day=day), 0)
+        self.assertEqual(self.run_gate('historical-research', day=day), 1)
+        self.assertTrue((self.root / 'output/source-policy-refusal.json').is_file())
+
+    def test_workflow_gates_each_matching_collection_first(self):
+        workflow = Path(__file__).resolve().parents[2] / '.github/workflows/observatory.yml'
+        jobs = workflow.read_text(encoding='utf-8').split('\njobs:\n', 1)[1]
+        environment, history = jobs.split('\n  historical-research:\n')
+        self.assertTrue(environment.startswith('  environment:\n'))
+        for block, source in [(environment, 'nea'), (history, 'binance')]:
+            self.assertEqual(block.count('python -m observatory collect '), 1)
+            check = block.index('python .opsbook/bin/opsbook.py verify ')
+            binding = block.index('--checks docs/opsbook/checks.json', check)
+            self.assertLess(binding, block.index(f'python -m observatory collect --sources {source} '))
+            self.assertNotIn('continue-on-error', block)
 
     def test_expired_review_fails_and_only_writes_environment_refusal(self):
         self.assertEqual(self.run_gate('environment'), 1)
@@ -101,7 +141,7 @@ class RefusalEvidenceTests(unittest.TestCase):
         self.assertEqual(receipt['reason'], 'source_review_due')
 
     def test_invalid_market_plan_never_copies_input_to_artefact(self):
-        self.path.write_text('{"schema":1,"private":"example-marker"}')
+        (self.plans / 'archive-plan.json').write_text('{"schema":1,"private":"example-marker"}')
         self.assertEqual(self.run_gate('historical-research'), 1)
         text = (self.root / 'output/source-policy-refusal.json').read_text()
         self.assertNotIn('example-marker', text)

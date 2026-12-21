@@ -16,7 +16,7 @@ Historical candles are not a live exchange feed. An hourly workflow is a schedul
 
 **Collection is blocked as of 13 December 2026.** Read the
 [review and outstanding publication questions](opsbook/README.md#review-on-13-december-2026).
-Both jobs share the expired source plan. The following shell sequence stops
+Each job has its own expired plan. The following shell sequence stops
 at the first failed check.
 
 Use Python 3.11 or later from the repository root. The collector uses the standard library and is separate from the installed `atlas-quant` package.
@@ -27,9 +27,10 @@ set -e
 python -m observatory sources
 python docs/opsbook/bootstrap.py
 python .opsbook/bin/opsbook.py brief '{"task":"activate-source","source_kind":"public"}'
-python .opsbook/bin/opsbook.py verify '{"task":"activate-source","source_kind":"public"}' --checks docs/opsbook/checks.json
+GITHUB_JOB=environment python .opsbook/bin/opsbook.py verify '{"task":"activate-source","source_kind":"public"}' --checks docs/opsbook/checks.json
 python -m observatory collect --sources nea --output output/nea-observation
 python -m observatory verify output/nea-observation
+GITHUB_JOB=historical-research python .opsbook/bin/opsbook.py verify '{"task":"activate-source","source_kind":"public"}' --checks docs/opsbook/checks.json
 python -m observatory collect --sources binance --days 90 --output output/market-observation
 python -m observatory verify output/market-observation
 )
