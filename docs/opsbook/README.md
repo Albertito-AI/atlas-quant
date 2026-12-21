@@ -59,6 +59,29 @@ allowance flags record reviewed decisions; software cannot itself decide that
 a provider has granted a new licence. The collector also checks its registry,
 and unresolved live exchange adapters remain disabled.
 
+## Source review on 22 December 2026
+
+**Both jobs remain blocked.** This review does not extend either expiry date.
+
+- **Historical research.** [Binance Vision Dataset Terms, version 1.1](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md)
+  (21 December 2026) apply prospectively under section 1.4. The proposed
+  90-day BTCUSDT and ETHUSDT backtest is separate from distributing its inputs.
+  Section 4.1 covers specified non-commercial research. The personal trading
+  provision in section 4.2 is outside this pilot.
+  Section 4.4 restricts hosting and section 4.6 limits processing by a service
+  provider. The [workflow](../../.github/workflows/observatory.yml) retains
+  all of `output/` for 14 days, including any raw archives and extracted
+  prices, even on failure. [Signed-in readers can download the artefacts](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts).
+  That retention and access go beyond processing alone. Before renewal,
+  resolve the interaction with sections 3.3 and 4.7 and CC BY-NC-SA 4.0
+  for the exact files, or separately review a data-free evidence design.
+- **NEA.** The [API guidance](https://guide.data.gov.sg/developer-guide/api-overview)
+  describes keyless testing and recommends a key for production. Check the
+  applicable limits for recurring regional PM2.5 observations and verify
+  [attribution](https://data.gov.sg/open-data-licence) on partial uploads.
+  [Draft #37](https://github.com/Albertito-AI/atlas-quant/pull/37) addresses
+  the order of writes. It does not authorise collection.
+
 ## Separate job checks on 20 December 2026
 
 [Environment](https://github.com/Albertito-AI/atlas-quant/actions/runs/50463578858/job/155715143605)
@@ -66,12 +89,12 @@ and [historical research](https://github.com/Albertito-AI/atlas-quant/actions/ru
 both stopped before collection on attempt 2. The split preserves the original
 review dates, the 31-day limit and the refusal records. Neither source is renewed.
 
-- For NEA, the collector saves the raw response before writing the attribution
+- For NEA, the collector then saved the raw response before writing the attribution
   file. The workflow also retains output after failure. Before renewal, confirm
   the [attribution requirement](https://data.gov.sg/open-data-licence) is met
   even if the run stops between those writes.
-- For the archive, sections 3.3 and 4.3 of the [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md)
-  still leave the proposed hosting of raw archives and derived prices unresolved.
+- For the archive, sections 3.3 and 4.3 of version 1.0 of the [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md)
+  left the proposed hosting of raw archives and derived prices unresolved.
   Keep the historical job blocked pending a decision on that exact upload.
 
 ## Review on 13 December 2026
