@@ -12,6 +12,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from observatory.pilot import EvidenceError, policy_check
 
+JOB_PLANS = {
+    "environment": ("nea-plan.json", "nea_pm25"),
+    "historical-research": ("archive-plan.json", "binance_vision"),
+}
+
 
 class ReviewDue(ValueError):
     """The recorded source review has expired."""
@@ -39,13 +44,24 @@ def check_plan(plan: dict, *, today: date | None = None) -> dict:
             "scope": "Recorded source-policy check only; no new licence or authority is created."}
 
 
-def record_refusal(plan: Path, error: Exception) -> None:
+def check_job(job: str) -> dict:
+    """Select only the job's fixed plan, even when another source is allowed."""
+    if job not in JOB_PLANS:
+        raise ValueError("Unknown or missing observatory job")
+    filename, source = JOB_PLANS[job]
+    path = ROOT / "docs/opsbook" / filename
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    if (not isinstance(plan, dict) or plan.get("sources") != [source]
+            or plan.get("use") != "noncommercial_research"):
+        raise ValueError("Source or purpose does not match the observatory job")
+    return check_plan(plan)
+
+
+def record_refusal(job: str, error: Exception) -> None:
     """Retain a bounded refusal for the observatory's existing failure upload."""
-    job = os.getenv("GITHUB_JOB")
     if (os.getenv("GITHUB_ACTIONS") != "true"
             or os.getenv("GITHUB_WORKFLOW") != "Atlas public-data observatory"
-            or job not in {"environment", "historical-research"}
-            or plan.absolute() != ROOT / "docs/opsbook/pilot-plan.json"):
+            or job not in JOB_PLANS):
         return
 
     # No exception text, plan contents, credentials or source data in artefacts.
@@ -73,13 +89,13 @@ def record_refusal(plan: Path, error: Exception) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("plan", type=Path)
-    args = parser.parse_args()
+    parser.parse_args()
+    job = os.getenv("GITHUB_JOB", "")
     try:
-        result = check_plan(json.loads(args.plan.read_text(encoding="utf-8")))
+        result = check_job(job)
     except (EvidenceError, ValueError, KeyError, TypeError, OSError) as exc:
         print(json.dumps({"pass": False, "reason": str(exc)}))
-        record_refusal(args.plan, exc)
+        record_refusal(job, exc)
         return 1
     print(json.dumps(result, indent=2))
     return 0
