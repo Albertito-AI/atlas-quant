@@ -336,6 +336,9 @@ def collect(output: Path, days: int = 7, end_date: str | None = None, sources: s
         began = clock()
         payload = downloader(url, limit)
         received = clock()
+        # The NEA job retains partial output even when parsing is interrupted.
+        if sources == "nea":
+            save("ATTRIBUTION.md", attribution_bytes(["nea_pm25"], now))
         save(relative, payload)
         acquisitions.append({"url": url, "path": relative, "requested_at_utc": utc_text(began), "received_at_utc": utc_text(received)})
         return payload, received
@@ -382,7 +385,8 @@ def collect(output: Path, days: int = 7, end_date: str | None = None, sources: s
             results["binance_vision"] = {"status": "failed", "error": f"{type(exc).__name__}: {exc}", "mode": "historical_replay", "verified_candles_before_failure": len(candles), "prices_file": None}
     report = {"schema": "atlas-observatory-report-v1", "created_at_utc": utc_text(now), "status": "ok" if all(item["status"] == "ok" for item in results.values()) else "incomplete", "sources": results, "claims": CLAIMS, "limitations": LIMITATIONS}
     save("report.json", _json_bytes(report))
-    save("ATTRIBUTION.md", attribution_bytes(list(results), now))
+    if not any(entry["path"] == "ATTRIBUTION.md" for entry in files):
+        save("ATTRIBUTION.md", attribution_bytes(list(results), now))
     manifest = {"schema": CURRENT_MANIFEST, "archive_plan": plan, "created_at_utc": utc_text(now), "completed_at_utc": utc_text(clock()), "parameters": {"days": days, "end_date": end.isoformat(), "sources": sources}, "source_registry": SOURCE_REGISTRY, "acquisitions": acquisitions, "files": files}
     (output / "manifest.json").write_bytes(_json_bytes(manifest))
     return report

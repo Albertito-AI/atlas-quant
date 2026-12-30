@@ -213,6 +213,26 @@ class ObservatoryTests(unittest.TestCase):
         self.assertEqual(verified["network_requests"], 0)
         self.assertIn("CC BY-NC-SA", (target / "ATTRIBUTION.md").read_text())
 
+    def test_interrupted_nea_parse_keeps_attribution_with_raw_response(self):
+        target = self.run_dir()
+        with patch("observatory.pilot.parse_nea", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                collect(target, sources="nea", downloader=self.fake_downloader, clock=lambda: NOW)
+        self.assertFalse((target / "manifest.json").exists())
+        self.assertEqual((target / "raw/nea-pm25.json").read_bytes(), nea_payload())
+        notice = (target / "ATTRIBUTION.md").read_text(encoding="utf-8")
+        self.assertIn("NEA PM2.5", notice)
+        self.assertIn("https://data.gov.sg/open-data-licence", notice)
+        self.assertNotIn("Binance", notice)
+
+    def test_nea_attribution_failure_leaves_no_uncredited_payload(self):
+        target = self.run_dir()
+        with patch("observatory.pilot.attribution_bytes", side_effect=OSError("write failed")):
+            with self.assertRaises(OSError):
+                collect(target, sources="nea", downloader=self.fake_downloader, clock=lambda: NOW)
+        self.assertEqual(list((target / "raw").iterdir()), [])
+        self.assertFalse((target / "manifest.json").exists())
+
     def test_existing_run_never_overwritten(self):
         target = self.run_dir()
         collect(target, days=2, sources="nea", downloader=self.fake_downloader, clock=lambda: NOW)

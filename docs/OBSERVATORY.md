@@ -59,6 +59,10 @@ The two instruments were selected for a small operational pilot, not a represent
 
 ## Source rights and attribution
 
+For `--sources nea`, the collector writes the attribution notice after receiving
+the response and before saving any raw bytes. If parsing stops, the retained
+response still has its notice. Partial output cannot establish a verified run.
+
 - **NEA PM2.5:** [API](https://api-open.data.gov.sg/v2/real-time/api/pm25), [documentation](https://guide.data.gov.sg/developer-guide/real-time-apis), [Singapore Open Data Licence](https://data.gov.sg/open-data-licence). Include the dataset name, access date, source and licence link with derived output. No official endorsement is implied.
 - **Binance Vision:** [archives](https://data.binance.vision/), [dataset terms](https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md), reviewed 13 November 2026. These datasets and derived outputs are used only for the expressly permitted non-commercial research and education scope, with attribution and CC BY-NC-SA 4.0 obligations. They are not included in a paid service, trading execution system or commercial signal product. The repository's MIT code licence does not relicense these data.
 - **Live exchange candidates:** a technically public endpoint does not establish permission for this research or publication use. [Coinbase's terms](https://www.coinbase.com/legal/market_data) expressly restrict the proposed AI uses without written consent. [Kraken's notice](https://docs-legacy.kraken.com/api/docs/guides/global-intro/) requires permission for non-personal commercial use. The live Binance endpoint documentation does not by itself resolve all intended rights. Their disabled state must not be removed merely to make an experiment run.
