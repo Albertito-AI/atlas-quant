@@ -24,7 +24,7 @@ The pilot concerns the use and interpretation of research software. It does not 
 
 ## Enquiries
 
-To discuss the workshop or pilot, email [travelingbert@gmail.com](mailto:travelingbert@gmail.com) with your organisation, preferred format, approximate group size and the outcome you hope to achieve. A short discussion establishes fit, followed by a tailored proposal. Scope, delivery arrangements and commercial terms are agreed privately before the engagement begins.
+To discuss the workshop or pilot, email [info@alberttansinhon.com](mailto:info@alberttansinhon.com?subject=Atlas%20Quant%20enquiry) with your organisation, preferred format, approximate group size and the outcome you hope to achieve. A short discussion establishes fit, followed by a tailored proposal. Scope, delivery arrangements and commercial terms are agreed privately before the engagement begins.
 
 Atlas Quant is a research and education project by Albert Tan Sin Hon, an external PhD researcher in law at the University of Groningen and a Visiting Professor at the Faculty of Law, Prince of Songkla University. The project is at an early stage; it has not been independently audited or validated as an investment strategy.
 
